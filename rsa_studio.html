@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RSA Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF1F5;--card:#fff;--ink:#15233B;--mut:#5A6A82;--line:#D3DAE5;--brass:#A8761B;--tint:#F7EBD3;--teal:#1C766F;--tealt:#DDF0ED;--bad:#B3261E;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0E1626;--card:#17233A;--ink:#E7EDF6;--mut:#9AA9C0;--line:#2A3B58;--brass:#E4B35F;--tint:#3A2F1A;--teal:#63C8BD;--tealt:#16373A;--bad:#FF8A80}}
+:root[data-theme=dark]{--bg:#0E1626;--card:#17233A;--ink:#E7EDF6;--mut:#9AA9C0;--line:#2A3B58;--brass:#E4B35F;--tint:#3A2F1A;--teal:#63C8BD;--tealt:#16373A;--bad:#FF8A80}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.55 'IBM Plex Sans',system-ui,sans-serif}
+.app{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font:700 40px/1.05 'Bricolage Grotesque',system-ui,sans-serif;margin:0 0 8px;letter-spacing:-.02em}
+h2{font:500 20px 'Bricolage Grotesque',system-ui,sans-serif;margin:26px 0 10px}
+.sub{color:var(--mut);max-width:60ch;margin:0 0 22px}
+nav{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;width:max-content;max-width:100%;overflow-x:auto;margin-bottom:20px}
+nav button{font:500 14px 'IBM Plex Sans';border:0;background:none;color:var(--mut);padding:8px 16px;border-radius:9px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fields{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+input,textarea{font:400 15px 'IBM Plex Mono',monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+input{width:130px}textarea{width:100%;min-height:70px;resize:vertical}
+.btn{font:500 14px 'IBM Plex Sans';background:var(--brass);color:#fff;border:0;border-radius:9px;padding:10px 18px;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.teal{background:var(--teal);color:#fff}
+.err{color:var(--bad);min-height:1.4em;margin-top:8px;font-size:14px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.key{border-radius:12px;padding:14px;border:1px solid var(--line);background:var(--card)}
+.key.pub{background:var(--tint);border-color:transparent}.key.prv{background:var(--tealt);border-color:transparent}
+.key small{color:var(--mut);display:block}.key b{font:500 20px 'IBM Plex Mono',monospace;word-break:break-all}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:13.5px}
+.steps{margin:0;padding:0;list-style:none}.steps li{padding:5px 0;border-bottom:1px dashed var(--line)}
+.scroll{overflow-x:auto;padding-bottom:6px}
+.grid{display:flex;gap:6px;min-width:max-content}
+.lab{display:flex;flex-direction:column;gap:6px;padding-right:8px;color:var(--mut);font-size:13px;width:112px;flex:none}
+.lab div,.cell{height:42px;display:flex;align-items:center;justify-content:center}
+.lab div{justify-content:flex-start}
+.col{display:flex;flex-direction:column;gap:6px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:default}
+.col.pick{cursor:pointer}
+.cell{min-width:104px;padding:0 10px;border-radius:9px;background:var(--bg);border:1px solid var(--line);font:500 14px 'IBM Plex Mono',monospace;opacity:0;transform:translateY(8px)}
+.go .cell{opacity:1;transform:none;transition:opacity .4s ease,transform .4s ease;transition-delay:calc(var(--b)*.16s + var(--s)*.38s)}
+.cell.m{background:var(--tint);border-color:transparent}.cell.c{background:var(--tealt);border-color:transparent;color:var(--teal);font-weight:500}
+.col.pick:hover .cell,.col.sel .cell{border-color:var(--brass)}
+table{border-collapse:collapse;width:100%;font:400 13.5px 'IBM Plex Mono',monospace}
+th,td{padding:5px 9px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--mut);font-weight:500}
+td.on{color:var(--brass);font-weight:500}
+.out{font:500 20px 'IBM Plex Mono',monospace;letter-spacing:.04em;margin-top:12px;word-break:break-all}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:30%;background:var(--brass);animation:slide 1s linear infinite}
+@keyframes slide{from{margin-left:-30%}to{margin-left:100%}}
+.note{color:var(--mut);font-size:13.5px}
+.labgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}.lc h3{font:500 17px 'Bricolage Grotesque',system-ui,sans-serif;margin:0 0 2px}.lc .sig{margin:0 0 4px;color:var(--brass)}.lc .note{margin:0 0 10px}.lc input{width:100%}.lc label{flex:1 1 70px}.lc .out{font-size:18px;min-height:1.4em}.lc .wk{margin-top:8px}@media(prefers-reduced-motion:reduce){.cell{opacity:1;transform:none}.go .cell{transition:none}.bar i{animation:none;width:100%}}
+@media(max-width:560px){h1{font-size:32px}input{width:100%}label{flex:1 1 40%}}
+</style></head><body><div class="app">
+<h1>RSA Studio</h1>
+<p class="sub">Pick two primes, then watch a message turn into numbers, get locked with the public key, and come back with the private key.</p>
+<p class="note" id="stat">Connecting to the C++ engine…</p>
+<nav role="tablist"><button role="tab" data-t="keys" aria-selected="true">1. Keys</button><button role="tab" data-t="msg" aria-selected="false">2. Message</button><button role="tab" data-t="brk" aria-selected="false">3. Break a key</button><button role="tab" data-t="lab" aria-selected="false">4. Lab</button></nav>
+
+<section id="keys" class="panel on card">
+ <div class="fields">
+  <label>p<input id="p" value="43" inputmode="numeric"></label>
+  <label>q<input id="q" value="59" inputmode="numeric"></label>
+  <label>e<input id="e" value="13" inputmode="numeric"></label>
+  <button class="btn" id="gen">Generate keys</button>
+ </div>
+ <div class="err" id="kerr" role="alert"></div>
+ <div id="kout"></div>
+</section>
+
+<section id="msg" class="panel">
+ <div class="card">
+  <label for="mt">Message</label>
+  <textarea id="mt">Stop!</textarea>
+  <div class="fields" style="margin-top:12px"><button class="btn" id="enc">Encrypt</button><button class="btn alt" id="mic">Speak</button></div>
+  <div class="err" id="merr" role="alert"></div>
+  <div class="scroll" id="pipe"></div>
+  <p class="note" id="hint" hidden>Select a block to see how the power is computed.</p>
+  <div id="detail"></div>
+ </div>
+ <h2>Decrypt</h2>
+ <div class="card">
+  <label for="ct">Ciphertext blocks</label>
+  <textarea id="ct" placeholder="2081 2182"></textarea>
+  <div class="fields" style="margin-top:12px"><button class="btn teal" id="dec">Decrypt</button></div>
+  <div class="err" id="derr" role="alert"></div>
+  <div class="scroll" id="dpipe"></div><div class="out" id="dout"></div>
+ </div>
+</section>
+
+<section id="brk" class="panel card">
+ <p style="margin-top:0">Anyone can see the public key. Security depends on nobody being able to factor <b>n</b>. This one is small enough to crack.</p>
+ <div class="fields"><label>n<input id="bn" value="1000036000099" style="width:180px"></label><label>e<input id="be" value="65537"></label></div>
+ <label style="margin-top:12px" for="bc">Ciphertext</label>
+ <textarea id="bc">0614157364221 0502078796304 0031583460315</textarea>
+ <div class="fields" style="margin-top:12px"><button class="btn" id="run">Run attack</button></div>
+ <div class="err" id="berr" role="alert"></div>
+ <div id="bprog" hidden><div class="bar"><i></i></div><div class="mono" id="cnt"></div></div>
+ <div id="bout"></div>
+</section>
+<section id="lab" class="panel">
+ <p class="note" style="margin-top:0">One card for each function in rsa.cpp. Each result comes from your C++ code; the working underneath is drawn by the page. generate_keys is on the Keys tab, and encrypt_text and decrypt_text are on the Message tab.</p>
+ <div class="labgrid" id="labgrid"></div>
+</section>
+</div>
+<script>
+const mulMod=(a,b,m)=>{a%=m;b%=m;let r=0n;while(b>0n){if(b%2n===1n)r=(r+a)%m;a=(a+a)%m;b/=2n}return r};
+const modExp=(b,n,m,rows)=>{let x=1n%m,p=b%m,i=0;while(n>0n){const bit=n%2n;if(bit===1n)x=mulMod(x,p,m);if(rows)rows.push([i,bit,p,x]);p=mulMod(p,p,m);n/=2n;i++}return x};
+const gcd=(a,b)=>{while(b!==0n){[a,b]=[b,a%b]}return a};
+const extGcd=(a,b)=>{const q=[],rows=[];let r0=a,r1=b;
+  while(r1!==0n){q.push(r0/r1);rows.push([r0,r0/r1,r1,r0%r1]);const r=r0%r1;r0=r1;r1=r}
+  let x=1n,y=0n;for(let i=q.length-1;i>=0;i--){const nx=y,ny=x-q[i]*y;x=nx;y=ny}
+  return{g:r0,s:x,t:y,rows}};
+const modInverse=(a,m)=>{const o=extGcd(a,m);if(o.g!==1n)throw new Error('no inverse');let r=o.s%m;if(r<0n)r+=m;return r};
+const isPrime=n=>{if(n<2n)return false;for(let d=2n;d<=n/d;d++)if(n%d===0n)return false;return true};
+function generateKeys(p,q,e){
+  if(!isPrime(p)||!isPrime(q))throw new Error('p and q must both be prime');
+  if(p===q)throw new Error('p and q must be different');
+  if(p>=2n**31n||q>=2n**31n)throw new Error('p and q must be below 2^31');
+  const phi=(p-1n)*(q-1n);
+  if(e<=1n||e>=phi||gcd(e,phi)!==1n)throw new Error('bad e: need 1 < e < (p−1)(q−1) and gcd(e, (p−1)(q−1)) = 1');
+  return{n:p*q,d:modInverse(e,phi)}}
+const encrypt=(M,n,e)=>{if(M>=n)throw new Error('message block is not less than n');return modExp(M,e,n)};
+const decrypt=(C,n,d)=>{if(C>=n)throw new Error('cipher block is not less than n');return modExp(C,d,n)};
+function blockSize(n){let z=25n;if(z>=n)throw new Error('n is too small to hold even one letter');let k=1;
+  while(k<9){const nx=z*100n+25n;if(nx>=n)break;z=nx;k++}return k}
+const cleanText=t=>t.replace(/[^a-z]/gi,'').toUpperCase();
+function encryptBlocks(text,n,e){const k=blockSize(n);let s=cleanText(text);while(s.length%k)s+='X';
+  const w=n.toString().length,blocks=[];
+  for(let i=0;i<s.length;i+=k){const letters=s.slice(i,i+k);let M=0n;const nums=[];
+    for(const c of letters){const v=c.charCodeAt(0)-65;nums.push(v);M=M*100n+BigInt(v)}
+    const C=encrypt(M,n,e);blocks.push({letters,nums,M,C,cs:C.toString().padStart(w,'0')})}
+  return{k,clean:s,blocks}}
+function decryptBlocks(str,n,d){const k=blockSize(n),out=[];
+  for(const tok of (str.match(/\d+/g)||[])){const C=BigInt(tok),M=decrypt(C,n,d);let m=M,L='';
+    for(let j=0;j<k;j++){const two=m%100n;if(two>25n)throw new Error('wrong key: decrypted value is not a letter');L=String.fromCharCode(65+Number(two))+L;m/=100n}
+    out.push({C,M,letters:L})}
+  return out}
+// All RSA results (keys, ciphertext, plaintext, the attack) come from rsa_cli, which is built from our C++ code.
+// The JavaScript above only helps draw the step tables.
+const $=s=>document.querySelector(s);
+const fmt=x=>x.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');
+let K=null;
+async function cpp(args){
+  const r=await fetch('/api',{method:'POST',body:JSON.stringify(args.map(String))});
+  const t=(await r.text()).trim();
+  if(t.startsWith('ERR '))throw new Error(t.slice(4));
+  if(!t.startsWith('OK'))throw new Error('Unexpected reply from the engine.');
+  return t.slice(2).trim().split(' ').filter(x=>x!=='')}
+function big(id){const v=$(id).value.trim();if(!/^\d+$/.test(v))throw new Error('Enter whole numbers only.');return BigInt(v)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t))});
+
+async function genKeys(){
+  $('#kerr').textContent='';
+  try{const p=big('#p'),q=big('#q'),e=big('#e');
+    const [n,d,k]=await cpp(['keys',p,q,e]);
+    const phi=(p-1n)*(q-1n),g=await cpp(['egcd',e,phi]);
+    K={p,q,e,n:BigInt(n),d:BigInt(d),phi,k:Number(k),s:g[1],t:g[2]};renderKeys()}
+  catch(x){$('#kerr').textContent=x.message}}
+function renderKeys(){
+  const o=extGcd(K.e,K.phi);
+  $('#kout').innerHTML=`<div class="keys">
+   <div class="key pub"><small>Public key (n, e)</small><b>${K.n}, ${K.e}</b></div>
+   <div class="key prv"><small>Private key d</small><b>${K.d}</b></div>
+   <div class="key"><small>(p−1)(q−1)</small><b>${K.phi}</b></div>
+   <div class="key"><small>Block size</small><b>${K.k} letter${K.k>1?'s':''}</b></div></div>
+   <h2>How d was found</h2>
+   <p class="note">Divide forward with the Euclidean algorithm, then substitute backward to write 1 = s·e + t·φ. The s next to e is the inverse.</p>
+   <div class="scroll"><table><tr><th>a</th><th>q</th><th>b</th><th>r</th></tr>
+   ${o.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table></div>
+   <p class="mono">1 = (${K.s})·${K.e} + (${K.t})·${K.phi}<br>d = ${K.s}${BigInt(K.s)<0n?' + '+K.phi:''} = ${K.d}</p>`;}
+
+function grid(labels,cols,pick){
+  return `<div class="grid"><div class="lab">${labels.map(l=>`<div>${l}</div>`).join('')}</div>`+
+   cols.map((c,b)=>`<button class="col${pick?' pick':''}" data-b="${b}" style="--b:${b}" ${pick?'':'tabindex="-1"'}>${c.map((x,s)=>`<span class="cell ${x[1]||''}" style="--s:${s}">${x[0]}</span>`).join('')}</button>`).join('')+`</div>`}
+function play(el){el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
+
+let last=null;
+async function doEnc(){
+  $('#merr').textContent='';$('#detail').innerHTML='';
+  try{ if(!K)await genKeys(); if(!K)throw new Error('Fix the keys first.');
+    const cs=await cpp(['enc',K.n,K.e,$('#mt').value]);
+    if(!cs.length)throw new Error('Type at least one letter.');
+    last=encryptBlocks($('#mt').value,K.n,K.e);
+    last.blocks.forEach((b,i)=>{b.cs=cs[i]});
+    $('#pipe').innerHTML=grid(['Letters','As numbers','Block M',`M^${K.e} mod n`],
+      last.blocks.map(b=>[[b.letters],[b.nums.map(v=>String(v).padStart(2,'0')).join(' ')],[b.M,'m'],[b.cs,'c']]),true);
+    play($('#pipe'));$('#hint').hidden=false;
+    $('#ct').value=cs.join(' ');
+  }catch(x){$('#merr').textContent=x.message}}
+$('#pipe').onclick=ev=>{const c=ev.target.closest('.col');if(!c||!last)return;
+  document.querySelectorAll('#pipe .col').forEach(x=>x.classList.toggle('sel',x===c));
+  const b=last.blocks[c.dataset.b],rows=[];modExp(b.M,K.e,K.n,rows);
+  $('#detail').innerHTML=`<h2>${b.M}^${K.e} mod ${K.n}</h2><p class="note">e = ${K.e.toString(2)} in binary. Each row squares the power; rows where the bit is 1 multiply it into x.</p>
+   <div class="scroll"><table><tr><th>i</th><th>bit</th><th>power</th><th>x</th></tr>
+   ${rows.map(r=>`<tr><td>${r[0]}</td><td class="${r[1]?'on':''}">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table></div>`};
+async function doDec(){
+  $('#derr').textContent='';$('#dout').textContent='';
+  try{ if(!K)await genKeys(); if(!K)throw new Error('Fix the keys first.');
+    const blocks=$('#ct').value.match(/\d+/g)||[];
+    if(!blocks.length)throw new Error('Paste ciphertext blocks first.');
+    const txt=(await cpp(['dec',K.n,K.d,blocks.join(' ')]))[0]||'';
+    const Ms=await Promise.all(blocks.map(c=>cpp(['pow',c,K.d,K.n]).then(a=>a[0])));
+    const w=K.n.toString().length;
+    $('#dpipe').innerHTML=grid(['Ciphertext C',`C^${K.d} mod n`,'Letters'],
+      blocks.map((c,i)=>[[c.padStart(w,'0'),'c'],[Ms[i],'m'],[txt.slice(i*K.k,(i+1)*K.k)]]));
+    play($('#dpipe'));
+    $('#dout').textContent=txt;
+  }catch(x){$('#derr').textContent=x.message}}
+$('#gen').onclick=genKeys;$('#enc').onclick=doEnc;$('#dec').onclick=doDec;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)$('#mic').hidden=true;else $('#mic').onclick=()=>{
+  try{const r=new SR();r.lang='en-US';$('#mic').textContent='Listening…';
+    r.onresult=ev=>{$('#mt').value=ev.results[0][0].transcript;doEnc()};
+    r.onend=r.onerror=()=>{$('#mic').textContent='Speak'};r.start()}catch(x){$('#mic').textContent='Speak'}};
+
+$('#run').onclick=async()=>{
+  $('#berr').textContent='';$('#bout').innerHTML='';
+  let n,e;try{n=big('#bn');e=big('#be')}catch(x){return $('#berr').textContent=x.message}
+  $('#bprog').hidden=false;$('#cnt').textContent='C++ is trying divisors…';
+  const t0=performance.now();
+  try{const [p,q,d,txt]=await cpp(['brk',n,e,$('#bc').value]);
+    $('#bout').innerHTML=`<div class="keys"><div class="key"><small>p</small><b>${p}</b></div><div class="key"><small>q</small><b>${q}</b></div><div class="key prv"><small>Private key d</small><b>${d}</b></div></div>
+     <div class="out">${txt||''}</div>
+     <p class="note">Found after ${fmt(BigInt(p)-1n)} trial divisions (${Math.round(performance.now()-t0)} ms including the page round trip). A 2048-bit key would need about 10^308 of them.</p>`}
+  catch(x){$('#berr').textContent=x.message}
+  $('#bprog').hidden=true};
+
+const tbl=(h,rows)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const powRows=(b,n,m)=>{const rows=[];modExp(b,n,m,rows);return tbl(['i','bit','power','x'],rows.map(r=>[r[0],r[1],r[2],r[3]]))};
+const LAB=[
+{t:'B0 · mul_mod',s:'mul_mod(a, b, m)',d:'(a · b) mod m by repeated doubling, so nothing overflows.',f:['a','b','m*'],v:[7,8,5],c:'mulmod',o:r=>r[0],
+ w:([a,b,m])=>{a%=m;b%=m;let r=0n;const rows=[];while(b>0n){const odd=b%2n===1n;if(odd)r=(r+a)%m;rows.push([b,odd?'yes':'no',a,r]);a=(a+a)%m;b/=2n}
+  return tbl(['b','b odd?','a','result'],rows)}},
+{t:'B1 · mod_exp',s:'mod_exp(b, n, m)',d:'b^n mod m by repeated squaring (Rosen’s Algorithm 5).',f:['b','n','m*'],v:[3,644,645],c:'pow',o:r=>r[0],
+ w:([b,n,m])=>powRows(b,n,m)},
+{t:'B2 · gcd',s:'gcd(a, b)',d:'The Euclidean algorithm: replace (a, b) by (b, a mod b).',f:['a','b'],v:[252,198],c:'gcd',o:r=>r[0],
+ w:([a,b])=>{const rows=[];while(b!==0n){rows.push([a,a/b,b,a%b]);[a,b]=[b,a%b]}return tbl(['a','q','b','r'],rows)+'<p class="note">a = q · b + r on every row.</p>'}},
+{t:'B3 · extended_gcd',s:'extended_gcd(a, b, s, t)',d:'Divide forward, then substitute backward to get g = s·a + t·b.',f:['a','b'],v:[252,198],c:'egcd',o:r=>`g = ${r[0]}, s = ${r[1]}, t = ${r[2]}`,
+ w:([a,b])=>{const o=extGcd(a,b);let x=1n,y=0n;const back=[['start',x,y]];
+  for(let i=o.rows.length-1;i>=0;i--){const q=o.rows[i][1];[x,y]=[y,x-q*y];back.push([q,x,y])}
+  return '<p class="note">Forward divisions</p>'+tbl(['a','q','b','r'],o.rows)+'<p class="note">Backward: (x, y) becomes (y, x − q·y)</p>'+tbl(['q','x','y'],back)+`<p class="mono">${o.g} = (${o.s})·${a} + (${o.t})·${b}</p>`}},
+{t:'B4 · mod_inverse',s:'mod_inverse(a, m)',d:'The x in 0 … m−1 with a·x ≡ 1 (mod m). It exists only when gcd(a, m) = 1.',f:['a','m*'],v:[43,600],c:'inv',o:r=>r[0],
+ w:([a,m],r)=>{const o=extGcd(a,m);return `<p class="mono">1 = (${o.s})·${a} + (${o.t})·${m}<br>x = ${o.s}${o.s<0n?' + '+m:''} = ${r[0]}<br>check: ${a}·${r[0]} mod ${m} = ${(a*BigInt(r[0]))%m}</p>`}},
+{t:'B5 · is_prime',s:'is_prime(n)',d:'Trial division: try d = 2, 3, … until d·d > n.',f:['n'],v:[2537],c:'prime',o:r=>r[0]==='1'?'prime':'not prime',
+ w:([n])=>{if(n<2n)return '<p class="note">Numbers below 2 are not prime.</p>';
+  if(n>10n**12n)return '<p class="note">Large n: trial division would test about √n divisors.</p>';
+  let d=2n;while(d<=n/d&&n%d!==0n)d++;
+  return d<=n/d?`<p class="mono">${n} = ${d} × ${n/d}, so ${d} divides it.</p>`:`<p class="mono">No d from 2 to ${d-1n} divides ${n}, and ${d}² > ${n}.</p>`}},
+{t:'B7 · encrypt',s:'encrypt(M, n, e)',d:'M^e mod n for one block. M must be less than n.',f:['M','n*','e'],v:[1819,2537,13],c:'encn',o:r=>r[0],
+ w:([M,n,e])=>powRows(M,e,n)},
+{t:'B7 · decrypt',s:'decrypt(C, n, d)',d:'C^d mod n for one block. C must be less than n.',f:['C','n*','d'],v:[981,2537,937],c:'decn',o:r=>r[0],
+ w:([C,n,d])=>powRows(C,d,n)},
+{t:'B8 · block_size',s:'block_size(n)',d:'The most letters k whose block ZZ…Z (2525…25) is still less than n.',f:['n'],v:[2537],c:'bs',o:r=>r[0]+(r[0]==='1'?' letter':' letters'),
+ w:([n])=>{let z=25n,k=1;const rows=[[1,z,'less than n']];while(k<9){const nx=z*100n+25n;const ok=nx<n;rows.push([k+1,nx,ok?'less than n':'not less than n, stop']);if(!ok)break;z=nx;k++}
+  return tbl(['k','ZZ…Z','compared with n'],rows)}}
+];
+const LIM=2n**63n;
+$('#labgrid').innerHTML=LAB.map((x,i)=>`<div class="card lc"><h3>${x.t}</h3><p class="mono sig">${x.s}</p><p class="note">${x.d}</p>
+ <div class="fields">${x.f.map((n,j)=>`<label>${n.replace('*','')}<input id="l${i}_${j}" value="${x.v[j]}" inputmode="numeric"></label>`).join('')}<button class="btn" data-i="${i}">Run</button></div>
+ <div class="err" role="alert"></div><div class="out mono"></div><div class="wk"></div></div>`).join('');
+$('#labgrid').onclick=async ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  const i=b.dataset.i,x=LAB[i],card=b.closest('.lc'),err=card.querySelector('.err');
+  err.textContent='';card.querySelector('.out').textContent='';card.querySelector('.wk').innerHTML='';
+  try{const v=x.f.map((n,j)=>{const s=$('#l'+i+'_'+j).value.trim();
+      if(!/^\d+$/.test(s))throw new Error('Enter whole numbers only.');
+      const q=BigInt(s);if(q>=LIM)throw new Error('Keep numbers below 2^63.');
+      if(n.endsWith('*')&&q<1n)throw new Error('The modulus must be at least 1.');return q});
+    const r=await cpp([x.c,...v]);
+    card.querySelector('.out').textContent=x.o(r);card.querySelector('.wk').innerHTML=x.w(v,r)}
+  catch(e){err.textContent=e.message}};
+(async()=>{
+  try{await cpp(['keys',43,59,13]);$('#stat').textContent='Connected: every result on this page is computed by your C++ code (rsa.cpp).';
+    await genKeys();await doEnc()}
+  catch(x){$('#stat').textContent='C++ engine not reachable. Compile rsa_cli, run server.py, then open http://localhost:8000.'}})();
+</script></body></html>
